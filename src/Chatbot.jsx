@@ -612,10 +612,8 @@ Be honest about uncertainty. Do not invent facts or claim internet access. Compl
               {messages.length === 0 && historyLoaded && (
                 <div className="chatbot-welcome">
                   <div className="chatbot-welcome-icon">{soul.icon}</div>
-                  <h2>Hello! I'm {soul.name}.</h2>
-                  <p>
-                    {soul.greeting}
-                  </p>
+                  <h2>Hello! I'm {soul.name}</h2>
+                  <p>{soul.greeting}</p>
                 </div>
               )}
 
