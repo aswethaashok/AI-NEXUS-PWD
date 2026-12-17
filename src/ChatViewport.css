@@ -1,0 +1,47 @@
+/* Scope viewport constraints to the chatbot route only. */
+html:has(.chatbot-page.nexus-chat-layout),
+body:has(.chatbot-page.nexus-chat-layout) { overflow: hidden; }
+.app:has(.chatbot-page.nexus-chat-layout) {
+  height: 100dvh; min-height: 0 !important; overflow: hidden;
+  box-sizing: border-box;
+}
+.app:has(.chatbot-page.nexus-chat-layout) > .sidebar {
+  min-height: 0 !important; max-height: 100%; overflow-y: auto;
+  box-sizing: border-box;
+}
+.app:has(.chatbot-page.nexus-chat-layout) > .main {
+  display: flex; flex-direction: column; min-height: 0;
+  height: 100%; overflow: hidden; box-sizing: border-box;
+  padding-block: 8px !important;
+}
+.main:has(.chatbot-page.nexus-chat-layout) > .topbar {
+  flex: 0 0 auto; min-height: 0; margin-bottom: 8px;
+}
+.main > .chatbot-page.nexus-chat-layout {
+  height: auto !important; min-height: 0 !important;
+  flex: 1 1 0 !important; overflow: hidden; box-sizing: border-box;
+}
+.nexus-chat-layout .chatbot-messages { overscroll-behavior-y: contain; scroll-behavior: auto; }
+.nexus-chat-layout .nexus-conversation-list { min-height: 0; overflow-y: auto; }
+@media (max-height: 700px) {
+  .main:has(.chatbot-page.nexus-chat-layout) > .topbar { margin-bottom: 2px; }
+  .nexus-chat-layout .chatbot-heading { margin-bottom: 2px !important; }
+  .nexus-chat-layout .chatbot-footer { display: none; }
+}
+
+/* Compact conversation-first layout, scoped to chat. */
+.app:has(.nexus-chat-layout) > .main { max-width: none; width: 0; padding: 6px 12px !important; }
+.main:has(.nexus-chat-layout) > .topbar { min-height: 44px; margin-bottom: 4px; gap: 8px; }
+.main:has(.nexus-chat-layout) > .topbar .breadcrumb { display: none; }
+.main:has(.nexus-chat-layout) > .topbar h2 { font-size: 18px; }
+.nexus-chat-layout .nexus-chat-main .chatbot-container { padding: 4px 8px !important; box-sizing: border-box; gap: 0 !important; }
+.nexus-chat-layout .nexus-open-sidebar + .chatbot-container { padding-top: 42px !important; }
+.nexus-chat-layout .chatbot-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 12px !important; }
+.nexus-chat-layout .chatbot-toolbar > div:first-child { flex: 1; min-width: 100px; }
+.nexus-chat-layout .chatbot-toolbar .chatbot-status { margin: 0 !important; font-size: 11px; padding: 4px 8px !important; }
+.nexus-chat-layout .chatbot-toolbar .chatbot-load-button { margin: 0 !important; font-size: 12px; padding: 5px 9px !important; }
+.nexus-chat-layout .chatbot-input-area { padding: 6px 10px !important; gap: 3px !important; }
+.nexus-chat-layout .nexus-smart-composer textarea { min-height: 38px !important; height: 42px; padding: 9px 12px !important; }
+.nexus-chat-layout .chatbot-input-area .chatbot-send { width: 36px !important; min-width: 36px !important; height: 36px !important; }
+.nexus-chat-layout .chatbot-footer { font-size: 10px; margin: 2px 0 0 !important; }
+@media(max-width:700px) { .nexus-chat-layout .chatbot-toolbar .chatbot-private { display:none; } .app:has(.nexus-chat-layout) > .main { padding: 4px !important; } }

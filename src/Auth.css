@@ -1,0 +1,23 @@
+.nxa-page { min-height: 100dvh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; background: radial-gradient(ellipse at top, #241541, #080b16 65%); color: #eeeaff; font-family: inherit; }
+.nxa-card { width: 100%; max-width: 440px; box-sizing: border-box; padding: 32px; border: 1px solid #443366; border-radius: 24px; background: #111426; box-shadow: 0 20px 80px #0006; }
+.nxa-orb { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; background: #392264; color: #ddd0ff; font-size: 36px; box-shadow: 0 0 32px #8b5cf680; }
+.nxa-brand { text-align: center; font-size: 24px; font-weight: 800; letter-spacing: 3px; color: #c4b5fd; }
+.nxa-tag, .nxa-footer, .nxa-switch { text-align: center; color: #a6a4bc; font-size: 13px; }
+.nxa-card h1 { font-size: 25px; text-align: center; margin: 28px 0; color: #f5f3ff; }
+.nxa-card form { display: grid; gap: 16px; }
+.nxa-card label { display: grid; gap: 8px; font-size: 14px; color: #ddd6fe; }
+.nxa-card input { width: 100%; box-sizing: border-box; padding: 13px; border: 1px solid #393650; border-radius: 10px; background: #191b30; color: #fff; font: inherit; }
+.nxa-card input:focus { outline: 2px solid #a78bfa; outline-offset: 1px; }
+.nxa-password { display: flex; align-items: center; gap: 8px; }
+.nxa-password input { min-width: 0; flex: 1; }
+.nxa-card button { font: inherit; cursor: pointer; }
+.nxa-password button, .nxa-link { border: 0; background: transparent; color: #c4b5fd; padding: 6px; }
+.nxa-forgot { justify-self: end; font-size: 13px; }
+.nxa-submit { width: 100%; padding: 14px; border: 0; border-radius: 10px; background: #7545db; color: white; font-weight: 700; }
+.nxa-submit:hover { background: #8657ed; }
+.nxa-card button:disabled { opacity: .55; cursor: wait; }
+.nxa-error, .nxa-notice { margin: 0; padding: 12px; border-radius: 8px; font-size: 13px; overflow-wrap: anywhere; }
+.nxa-error { background: #391d30; color: #fecaca; }
+.nxa-notice { background: #15342f; color: #99f6e4; }
+.nxa-footer { border-top: 1px solid #302b45; padding-top: 18px; margin-bottom: 0; }
+@media (max-width: 480px) { .nxa-page { padding: 12px; } .nxa-card { padding: 22px; } }

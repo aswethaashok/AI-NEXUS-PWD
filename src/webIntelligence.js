@@ -1,0 +1,18 @@
+import { workspaceScope } from './workspaceScope';
+import { generalKnowledge } from './generalKnowledge';
+const key = () => 'nexus_vault_' + workspaceScope().uid;
+export function vaultItems(){try{return JSON.parse(localStorage.getItem(key())||'[]')}catch{return []}}
+export function clearVault(){localStorage.removeItem(key())}
+export function wantsWeb(q){return /\b(latest|current|today|news|real.time|live|search the web|look up|recent|weather|price|now|incumbent|this week|this month|yesterday|last week|last month|past \d+ days|last \d+ days|202[5-9])\b/i.test(q)}
+const stop=new Set('what who is are the a an of in on for to from with me tell about please give how can you your latest current today recent news updates information'.split(' '));
+const aliases={ai:'artificial intelligence',cm:'chief minister',pm:'prime minister',js:'javascript',db:'database',tech:'technology',announcements:'updates',technologies:'technology'};
+function words(q){return new Set(String(q).toLowerCase().replace(/[^\p{L}\p{N} ]/gu,' ').split(/\s+/).flatMap(w=>(aliases[w]||w).split(' ')).filter(w=>w.length>1&&!stop.has(w)))}
+export function rankKnowledge(q,items){const terms=words(q);if(!terms.size)return [];return items.map(item=>{const title=words(item.query||item.title), body=words((item.sources||[]).map(s=>s.title+' '+s.description).join(' '));let hit=0,score=0;for(const w of terms){if(title.has(w)){hit++;score+=3}else if(body.has(w)){hit++;score+=1}}return {item,score,coverage:hit/terms.size,hit}}).filter(x=>x.coverage>=0.6&&x.hit>=Math.min(2,terms.size)).sort((a,b)=>b.score-a.score||String(b.item.date).localeCompare(String(a.item.date))).map(x=>x.item)}
+export function localEvidence(q){const item=rankKnowledge(q,vaultItems())[0];if(item?.sources?.length)return {...item,cached:true};if(!wantsWeb(q)){const matches=rankKnowledge(q,generalKnowledge).slice(0,2);if(matches.length)return {kind:'reference',sources:matches.flatMap(x=>x.sources)}}return null}
+function normalizeSource(value){try{const u=new URL(value);u.hash="";for(const k of [...u.searchParams.keys()])if(/^(utm_.*|fbclid|gclid|ref|mc_cid|mc_eid)$/i.test(k))u.searchParams.delete(k);u.searchParams.sort();return u.hostname.toLowerCase().replace(/^www\./,"")+u.pathname.replace(/\/+$/,"")+u.search}catch{return ""}}
+export async function research(q,mode,signal,{additional=false,excludeUrls=[]}={}){
+ const local=()=>{const item=localEvidence(q);if(!additional||!item?.sources)return item;const seen=new Set(excludeUrls.map(normalizeSource));const sources=item.sources.filter(x=>!seen.has(normalizeSource(x.url)));return sources.length?{...item,sources}:null;};
+ if(mode==='offline'||(mode==='auto'&&!wantsWeb(q)&&!additional))return local();
+ if(!navigator.onLine)return local()||{error:'No internet connection or relevant saved evidence.'};
+ try{const r=await fetch('http://127.0.0.1:8787/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q,additional,excludeUrls}),signal:AbortSignal.any([signal||new AbortController().signal,AbortSignal.timeout(45000)])});if(!r.ok)throw Error('Search unavailable');const {sources,window,error}=await r.json();if(!Array.isArray(sources)||!sources.length)return {error:error||"No qualifying evidence found for this request.",window};const item={query:q,date:new Date().toISOString(),sources,window};try{localStorage.setItem(key(),JSON.stringify([item,...vaultItems().filter(x=>x.query!==q)].slice(0,60)))}catch{}return item;}catch(e){if(signal?.aborted)throw e;return local()||{error:'Web search unavailable. Check the local search server and API key.'}}
+}

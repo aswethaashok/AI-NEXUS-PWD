@@ -1,0 +1,23 @@
+.soul-chat.nexus-chat-layout .nexus-sidebar-header h2,
+.soul-chat.nexus-chat-layout .chatbot-eyebrow,
+.soul-chat.nexus-chat-layout .chatbot-toolbar strong,
+.soul-chat.nexus-chat-layout .chatbot-welcome-icon,
+.soul-chat.nexus-chat-layout .chat-message.assistant .chat-message-label { color: var(--chat-soul) !important; }
+.soul-chat.nexus-chat-layout .chat-message.user,
+.soul-chat.nexus-chat-layout .chatbot-send { background: linear-gradient(120deg, color-mix(in srgb, var(--chat-soul) 42%, #111329), color-mix(in srgb, var(--chat-soul) 58%, #111329)) !important; color: white !important; }
+.soul-chat.nexus-chat-layout .nexus-new-chat,
+.soul-chat.nexus-chat-layout .nexus-conversation-item.active,
+.soul-chat.nexus-chat-layout .nexus-conversation-item:hover { background: color-mix(in srgb, var(--chat-soul) 15%, #111329) !important; border-color: color-mix(in srgb, var(--chat-soul) 45%, transparent) !important; }
+.soul-chat.nexus-chat-layout .chatbot-input-area textarea:focus { border-color: var(--chat-soul) !important; }
+.soul-chat.nexus-chat-layout .chatbot-toolbar { border-bottom-color: color-mix(in srgb, var(--chat-soul) 25%, transparent) !important; }
+.soul-chat.nexus-chat-layout .chatbot-welcome-icon { border-color: var(--chat-soul) !important; }
+
+/* Clean personality names: accent colour only, no neon glow. */
+.soul-chat.nexus-chat-layout .nexus-sidebar-header h2,
+.soul-chat.nexus-chat-layout .chatbot-toolbar strong,
+.soul-chat.nexus-chat-layout .chatbot-eyebrow,
+.soul-chat.nexus-chat-layout .chatbot-welcome h2,
+.soul-chat.nexus-chat-layout .chat-message.assistant .chat-message-label {
+  color: var(--chat-soul) !important;
+  text-shadow: none !important;
+}
