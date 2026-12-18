@@ -10,6 +10,7 @@ let webServer;
 let mainWindow;
 let localEngine;
 let quitting = false;
+let startupInProgress = true;
 const APP_URL = "http://localhost:4173";
 const PROJECT_ROOT = path.resolve(__dirname, "..");
 const DIST_ROOT = path.join(PROJECT_ROOT, "dist");
@@ -26,12 +27,14 @@ async function startEngine() {
         downloadsDir: app.getPath("downloads")
     };
     localEngine = new LocalEngine({ ...options, selection: readRuntimeConfig(userDataDir) });
-    if (!await engineReady()) {
-        const defaults = localEngine.findFiles();
-        if (!defaults.executable || !defaults.model) {
-            const selected = await chooseRuntime({ app, dialog, defaults });
-            if (!selected) return "Local AI setup was skipped. Restart NEXUS to configure your files.";
-            localEngine = new LocalEngine({ ...options, selection: selected });
+    const ready = await engineReady();
+    const defaults = localEngine.findFiles();
+    const forceSetup = process.argv.includes("--setup-local-ai");
+    if (forceSetup || (!ready && (!defaults.executable || !defaults.model))) {
+        const selected = await chooseRuntime({ app, dialog, defaults });
+        if (selected) localEngine = new LocalEngine({ ...options, selection: selected });
+        else if (!ready && (!defaults.executable || !defaults.model)) {
+            return "Local AI setup was skipped. Restart NEXUS to configure your files.";
         }
     }
 
@@ -113,9 +116,10 @@ async function startNexus() {
     mainWindow.on("closed", () => { mainWindow = null; });
     await refreshUpdatedUI();
     await mainWindow.loadURL(APP_URL);
-    if (!mainWindow || quitting) return;
+    if (!mainWindow || quitting) { app.quit(); return; }
     mainWindow.setTitle("AI NEXUS");
     mainWindow.show();
+    startupInProgress = false;
 
     if (engineError) {
         await dialog.showMessageBox(mainWindow, {
@@ -137,7 +141,7 @@ else {
         if (!quitting) dialog.showErrorBox("AI NEXUS Startup Error", error.message);
         app.quit();
     });
-    app.on("window-all-closed", () => app.quit());
+    app.on("window-all-closed", () => { if (!startupInProgress) app.quit(); });
     app.on("before-quit", () => {
         quitting = true;
         localEngine?.stop();
