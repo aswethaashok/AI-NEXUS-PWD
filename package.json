@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "desktop": "electron ."
+    "desktop": "electron .",
+    "package:win": "npm run build && node electron/prepare-package.cjs && electron-builder --config electron-builder.cjs --win nsis --x64 --publish never"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
@@ -26,6 +27,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.6.0",
     "electron": "45.8.1",
+    "electron-builder": "26.18.0",
     "eslint": "^10.15.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
@@ -35,7 +37,11 @@
   },
   "overrides": {
     "glob": "^14.0.8",
-    "minimatch": "^11.0.8"
+    "minimatch": "^11.0.8",
+    "app-builder-lib": {
+      "tar": "8.1.9",
+      "semver": "7.8.6"
+    }
   },
   "main": "electron/main.cjs"
 }

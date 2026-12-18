@@ -52,3 +52,6 @@ dist-ssr
 
 # Logs
 *.log
+
+/.nexus-package/
+/release/

@@ -1,0 +1,52 @@
+/* The same input and send/stop button are shared by every AI Soul. */
+.nexus-chat-layout .nexus-smart-composer .nexus-composer-field {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  box-sizing: border-box;
+}
+
+.nexus-chat-layout .nexus-smart-composer .nexus-composer-field textarea {
+  display: block;
+  width: 100% !important;
+  flex: 1 1 auto !important;
+  min-height: 44px !important;
+  padding: 11px 46px 11px 12px !important;
+  box-sizing: border-box;
+}
+
+.nexus-chat-layout .nexus-smart-composer .nexus-composer-field .chatbot-send {
+  position: absolute;
+  inset: auto 7px 6px auto;
+  margin: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  max-width: 32px !important;
+  max-height: 32px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
+  z-index: 1;
+}
+
+.nexus-chat-layout .nexus-smart-composer .nexus-composer-field .chatbot-send svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  pointer-events: none;
+}
+
+.nexus-chat-layout .nexus-smart-composer .nexus-composer-field .chatbot-send:focus-visible {
+  outline: 2px solid var(--chat-soul, #a78bfa);
+  outline-offset: 2px;
+}
+
+.nexus-chat-layout .nexus-smart-composer .nexus-smart-tools {
+  min-height: 28px;
+  flex-wrap: wrap;
+}

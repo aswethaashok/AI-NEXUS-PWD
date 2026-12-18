@@ -30,27 +30,23 @@ async function engineReady() {
 
 class LocalEngine {
     constructor({ projectRoot, resourcesDir, userDataDir, downloadsDir,
-                  timeoutMs = 120000, pollMs = 1000 }) {
+                  selection = {}, timeoutMs = 120000, pollMs = 1000 }) {
         this.projectRoot = projectRoot;
         this.resourcesDir = resourcesDir;
         this.userDataDir = userDataDir;
         this.downloadsDir = downloadsDir;
+        this.selection = selection || {};
         this.timeoutMs = timeoutMs;
         this.pollMs = pollMs;
         this.child = null;
         this.stopping = false;
     }
 
-    async start() {
-        if (await engineReady()) {
-            console.log("[NEXUS] Existing AI engine is ready.");
-            return "reused";
-        }
-        if (this.stopping) throw new Error("Startup cancelled.");
-
+    findFiles() {
         const executable = firstExistingFile([
             process.env.NEXUS_ENGINE_DIR &&
                 path.join(process.env.NEXUS_ENGINE_DIR, "llama-server.exe"),
+            this.selection.enginePath,
             this.resourcesDir &&
                 path.join(this.resourcesDir, "engine", "llama-server.exe"),
             path.join(this.projectRoot, "engine", "llama-server.exe"),
@@ -60,11 +56,30 @@ class LocalEngine {
 
         const model = firstExistingFile([
             process.env.NEXUS_MODEL_PATH,
+            this.selection.modelPath,
             path.join(this.projectRoot, "models", MODEL_FOLDER, MODEL_FILE),
             path.join(this.userDataDir, "models", MODEL_FOLDER, MODEL_FILE),
             this.resourcesDir &&
                 path.join(this.resourcesDir, "models", MODEL_FOLDER, MODEL_FILE)
         ]);
+
+        const requestedLayers = process.env.NEXUS_GPU_LAYERS;
+        const gpuLayers = requestedLayers && /^\d+$/.test(requestedLayers)
+            ? requestedLayers
+            : Number.isInteger(this.selection.gpuLayers) && this.selection.gpuLayers >= 0
+                ? String(this.selection.gpuLayers)
+                : executable && path.dirname(executable).endsWith(LEGACY_ENGINE_FOLDER) ? "16" : "0";
+        return { executable, model, gpuLayers };
+    }
+
+    async start() {
+        if (await engineReady()) {
+            console.log("[NEXUS] Existing AI engine is ready.");
+            return "reused";
+        }
+        if (this.stopping) throw new Error("Startup cancelled.");
+
+        const { executable, model, gpuLayers } = this.findFiles();
 
         if (!executable || !model) {
             const missing = [
@@ -82,9 +97,6 @@ class LocalEngine {
         const logPath = path.join(logDir, "llama-server.log");
         const fd = fs.openSync(logPath, "w");
         let spawnError;
-        const requestedLayers = process.env.NEXUS_GPU_LAYERS;
-        const gpuLayers = requestedLayers && /^\d+$/.test(requestedLayers)
-            ? requestedLayers : "16";
         console.log("[NEXUS] Starting local AI engine. Log: " + logPath);
 
         try {
@@ -136,4 +148,4 @@ class LocalEngine {
     }
 }
 
-module.exports = { LocalEngine };
+module.exports = { LocalEngine, engineReady };

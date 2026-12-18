@@ -19,6 +19,8 @@ import "./SoulChat.css";
 import "./SmartPill.css";
 import "./ChatViewport.css";
 import "./TableCopy.css";
+import "./ComposerCompact.css";
+
 import { copyRenderedTable } from "./tableClipboard";
 import { personalities } from "./soulConfig";
 import MemoryManager from "./MemoryManager";
@@ -639,7 +641,8 @@ Be honest about uncertainty. Do not invent facts or claim internet access. Compl
             </div>
 
             <div className="chatbot-input-area nexus-smart-composer">
-              <textarea
+              <div className="nexus-composer-field">
+                <textarea
                 ref={composerRef}
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
@@ -657,11 +660,7 @@ Be honest about uncertainty. Do not invent facts or claim internet access. Compl
                 disabled={loading || !historyLoaded}
                 rows={1}
               />
-
-              <div className="nexus-smart-tools">
-                <SmartModePicker mode={mode} setMode={setMode} disabled={loading} />
-                <small>{mode==='offline'?'On-device':mode==='auto'?'Adaptive · may search web':'Tavily · web search'}</small>
-              <button
+                <button
                 className="chatbot-send"
                 onClick={generating ? () => { controllerRef.current?.abort(); setProgress("Stopping…"); } : sendMessage}
                 disabled={!generating && (loading || !input.trim() || !historyLoaded)}
@@ -672,6 +671,12 @@ Be honest about uncertainty. Do not invent facts or claim internet access. Compl
                   {generating ? <rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" /> : <path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
                 </svg>
               </button>
+              </div>
+
+              <div className="nexus-smart-tools">
+                <SmartModePicker mode={mode} setMode={setMode} disabled={loading} />
+                <small>{mode==='offline'?'On-device':mode==='auto'?'Adaptive · may search web':'Tavily · web search'}</small>
+              
               </div>
             </div>
           </section>
