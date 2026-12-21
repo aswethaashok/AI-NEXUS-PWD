@@ -1,0 +1,70 @@
+name: Build AI NEXUS for macOS (Apple Silicon)
+
+# Manual run only. No public release or repository write permissions.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexus-macos-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  macos-arm64:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - name: Check out private source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check architecture
+        run: |
+          test "$(uname -m)" = arm64
+          test "$(node -p process.arch)" = arm64
+          node --version
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build app and package Apple Silicon DMG
+        run: npm run package:mac
+
+      - name: Verify packaged architecture, engine and signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="$(find release -type d -name 'AI NEXUS.app' -print -quit)"
+          test -n "$APP"
+          lipo -archs "$APP/Contents/MacOS/AI NEXUS" | grep -qw arm64
+          ENGINE="$APP/Contents/Resources/engine/llama-server"
+          test -x "$ENGINE"
+          lipo -archs "$ENGINE" | grep -qw arm64
+          (cd "$(dirname "$ENGINE")" && ./llama-server --version)
+          codesign --verify --deep --strict "$APP"
+          (cd release && shasum -a 256 AI-NEXUS-Mac-*-arm64.dmg > SHA256SUMS-mac.txt)
+          cat release/SHA256SUMS-mac.txt
+
+      - name: Store private beta installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: AI-NEXUS-macOS-arm64-beta
+          path: |
+            release/AI-NEXUS-Mac-*-arm64.dmg
+            release/SHA256SUMS-mac.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

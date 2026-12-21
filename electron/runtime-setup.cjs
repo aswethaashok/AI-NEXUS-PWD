@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const { MAC_ARM64, SERVER_FILENAME } = require("./local-engine.cjs");
 const { setupLocalRuntime } = require("./runtime-download.cjs");
 
 function saveRuntimeConfig(userData, selection) {
@@ -21,7 +22,8 @@ async function automaticSetup(app, defaults) {
     const win = new BrowserWindow({
         width: 550, height: 340, resizable: false, minimizable: true,
         maximizable: false, title: "AI NEXUS · Local setup",
-        backgroundColor: "#111120", icon: path.join(__dirname, "nexus.ico"),
+        backgroundColor: "#111120",
+        ...(process.platform === "win32" ? { icon: path.join(__dirname, "nexus.ico") } : {}),
         show: false, autoHideMenuBar: true,
         webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true }
     });
@@ -63,7 +65,7 @@ function readRuntimeConfig(userData) {
         if (!data || typeof data !== "object") return {};
         return {
             enginePath: typeof data.enginePath === "string" && path.isAbsolute(data.enginePath) &&
-                path.basename(data.enginePath).toLowerCase() === "llama-server.exe" ? data.enginePath : undefined,
+                path.basename(data.enginePath).toLowerCase() === SERVER_FILENAME ? data.enginePath : undefined,
             modelPath: typeof data.modelPath === "string" && path.isAbsolute(data.modelPath) &&
                 path.extname(data.modelPath).toLowerCase() === ".gguf" ? data.modelPath : undefined,
             gpuLayers: Number.isInteger(data.gpuLayers) && data.gpuLayers >= 0 && data.gpuLayers <= 999
@@ -77,7 +79,9 @@ async function chooseRuntime({ app, dialog, defaults = {} }) {
         title: "Set up local AI",
         type: "info",
         message: "Choose how to set up your local AI",
-        detail: "Automatic setup downloads the verified Windows x64 CPU engine and Qwen3 4B model (up to 2.53 GB total). Existing compatible files are reused; your saved NVIDIA configuration is kept. Allow around 4 GB of free space. Internet is needed only for missing downloads. You can also choose existing files or continue without AI.",
+        detail: MAC_ARM64
+            ? "The Apple Silicon AI engine is included. Automatic setup downloads the verified Qwen3 4B model (about 2.50 GB) if needed and reuses existing files. Allow around 4 GB free. The bundled engine uses Metal GPU acceleration by default; the model runs locally after setup."
+            : "Automatic setup downloads the verified Windows x64 CPU engine and Qwen3 4B model (up to 2.53 GB total). Existing compatible files are reused; your saved NVIDIA configuration is kept. Allow around 4 GB of free space. Internet is needed only for missing downloads. You can also choose existing files or continue without AI.",
         buttons: ["Automatic setup", "Use existing files", "Continue without AI"],
         defaultId: 0, cancelId: 2
     });
@@ -101,15 +105,19 @@ async function chooseRuntime({ app, dialog, defaults = {} }) {
 
 async function chooseManualRuntime({ app, dialog, defaults }) {
     const engine = await dialog.showOpenDialog({
-        title: "Select llama-server.exe",
+        title: "Select " + SERVER_FILENAME,
         defaultPath: defaults.executable || app.getPath("downloads"),
-        filters: [{ name: "Windows executable", extensions: ["exe"] }],
+        ...(process.platform === "win32" ? { filters: [{ name: "Windows executable", extensions: ["exe"] }] } : {}),
         properties: ["openFile"]
     });
     if (engine.canceled) return null;
     const enginePath = engine.filePaths[0];
-    if (!enginePath || path.basename(enginePath).toLowerCase() !== "llama-server.exe") {
-        throw new Error("Select the trusted llama-server.exe from the llama.cpp runtime folder.");
+    if (!enginePath || path.basename(enginePath).toLowerCase() !== SERVER_FILENAME) {
+        throw new Error("Select the trusted " + SERVER_FILENAME + " from the llama.cpp runtime folder.");
+    }
+    if (process.platform === "darwin") {
+        try { fs.accessSync(enginePath, fs.constants.X_OK); }
+        catch { throw new Error("The selected Mac AI engine is not executable. Use a trusted Apple Silicon llama.cpp build."); }
     }
     const model = await dialog.showOpenDialog({
         title: "Select your GGUF AI model",
@@ -125,13 +133,15 @@ async function chooseManualRuntime({ app, dialog, defaults }) {
     const mode = await dialog.showMessageBox({
         title: "Local AI performance",
         message: "Choose how to run the model",
-        detail: "CPU mode is the compatibility option. NVIDIA GPU mode uses 16 offloaded layers and requires a compatible CUDA runtime and driver.",
-        buttons: ["CPU mode", "NVIDIA GPU mode", "Cancel"],
-        defaultId: 0, cancelId: 2
+        detail: MAC_ARM64
+            ? "Metal GPU mode is recommended for Apple Silicon. CPU mode is available if GPU startup fails."
+            : "CPU mode is the compatibility option. NVIDIA GPU mode uses 16 offloaded layers and requires a compatible CUDA runtime and driver.",
+        buttons: ["CPU mode", MAC_ARM64 ? "Metal GPU mode" : "NVIDIA GPU mode", "Cancel"],
+        defaultId: MAC_ARM64 ? 1 : 0, cancelId: 2
     });
     if (mode.response === 2) return null;
-    const selection = { enginePath, modelPath, gpuLayers: mode.response === 1 ? 16 : 0 };
+    const selection = { enginePath, modelPath, gpuLayers: mode.response === 1 ? (MAC_ARM64 ? 99 : 16) : 0 };
     return saveRuntimeConfig(app.getPath("userData"), selection);
 }
 
-module.exports = { readRuntimeConfig, chooseRuntime };
+module.exports = { readRuntimeConfig, chooseRuntime, saveRuntimeConfig };

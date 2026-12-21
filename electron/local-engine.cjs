@@ -5,6 +5,8 @@ const { spawn } = require("node:child_process");
 const MODEL_FILE = "Qwen3-4B-Q4_K_M.gguf";
 const MODEL_FOLDER = "qwen3";
 const LEGACY_ENGINE_FOLDER = "llama-b13145-bin-win-cuda-12.4-x64";
+const MAC_ARM64 = process.platform === "darwin" && process.arch === "arm64";
+const SERVER_FILENAME = process.platform === "darwin" ? "llama-server" : "llama-server.exe";
 const HEALTH_URL = "http://127.0.0.1:8080/v1/models";
 
 function firstExistingFile(paths) {
@@ -45,12 +47,12 @@ class LocalEngine {
     findFiles() {
         const executable = firstExistingFile([
             process.env.NEXUS_ENGINE_DIR &&
-                path.join(process.env.NEXUS_ENGINE_DIR, "llama-server.exe"),
+                path.join(process.env.NEXUS_ENGINE_DIR, SERVER_FILENAME),
             this.selection.enginePath,
             this.resourcesDir &&
-                path.join(this.resourcesDir, "engine", "llama-server.exe"),
-            path.join(this.projectRoot, "engine", "llama-server.exe"),
-            this.downloadsDir &&
+                path.join(this.resourcesDir, "engine", SERVER_FILENAME),
+            path.join(this.projectRoot, "engine", SERVER_FILENAME),
+            process.platform === "win32" && this.downloadsDir &&
                 path.join(this.downloadsDir, LEGACY_ENGINE_FOLDER, "llama-server.exe")
         ]);
 
@@ -68,7 +70,8 @@ class LocalEngine {
             ? requestedLayers
             : Number.isInteger(this.selection.gpuLayers) && this.selection.gpuLayers >= 0
                 ? String(this.selection.gpuLayers)
-                : executable && path.dirname(executable).endsWith(LEGACY_ENGINE_FOLDER) ? "16" : "0";
+                : MAC_ARM64 ? "99"
+                    : executable && path.dirname(executable).endsWith(LEGACY_ENGINE_FOLDER) ? "16" : "0";
         return { executable, model, gpuLayers };
     }
 
@@ -83,7 +86,7 @@ class LocalEngine {
 
         if (!executable || !model) {
             const missing = [
-                !executable && "llama-server.exe",
+                !executable && SERVER_FILENAME,
                 !model && MODEL_FILE
             ].filter(Boolean).join(" and ");
             throw new Error(
@@ -148,4 +151,4 @@ class LocalEngine {
     }
 }
 
-module.exports = { LocalEngine, engineReady };
+module.exports = { LocalEngine, engineReady, MAC_ARM64, SERVER_FILENAME };

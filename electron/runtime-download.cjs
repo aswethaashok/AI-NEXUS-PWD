@@ -189,6 +189,7 @@ function findServer(folder) {
 }
 
 function managedEngine(userData) {
+    if (process.platform === "darwin") return null; // Mac runtime is bundled, never reuse the Windows executable.
     const dir = path.join(userData, "managed-runtime");
     try {
         const record = JSON.parse(fs.readFileSync(path.join(dir, "engine-install.json"), "utf8"));
@@ -218,9 +219,16 @@ async function setupLocalRuntime(userData, defaults = {}, {
 } = {}) {
     await fsp.mkdir(userData, { recursive: true });
     signal?.throwIfAborted();
+    const isMac = process.platform === "darwin";
+    if (isMac && process.arch !== "arm64") {
+        throw new Error("This Mac beta supports Apple Silicon only.");
+    }
+    if (isMac && (!isFile(defaults.executable) || path.basename(defaults.executable) !== "llama-server")) {
+        throw new Error("The Apple Silicon engine is missing. Install the complete NEXUS Mac application or choose trusted existing Mac AI files.");
+    }
     let enginePath = isFile(defaults.executable) ? defaults.executable : managedEngine(userData);
     let gpuLayers = enginePath && enginePath === defaults.executable && /^\d+$/.test(String(defaults.gpuLayers))
-        ? Math.min(999, Number(defaults.gpuLayers)) : 0;
+        ? Math.min(999, Number(defaults.gpuLayers)) : isMac ? 99 : 0;
     const modelDestination = path.join(userData, "models", "qwen3", MODEL.name);
     let modelPath = isFile(defaults.model) ? defaults.model : isFile(modelDestination) ? modelDestination : null;
     const needed = (enginePath ? 0 : ENGINE.bytes + MAX_EXTRACTED) + (modelPath ? 0 : MODEL.bytes);

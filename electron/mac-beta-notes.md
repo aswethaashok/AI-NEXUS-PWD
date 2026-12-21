@@ -1,0 +1,8 @@
+# Apple Silicon beta (v0.1.1)
+
+- Windows x64 packaging and automatic setup are retained. No frontend sources, credentials, dependencies, or model weights are replaced by this patch.
+- Mac installer includes the official native llama.cpp b13145 runtime; the build checks the upstream release API's published SHA-256 and size before extracting it. The specific upstream Mac archive has not been retrieved in this workspace; the GitHub runner will verify it or fail safely.
+- First Mac launch downloads the existing pinned Qwen3 4B GGUF (2.50 GB) if needed. Metal is the default; there is a CPU fallback button for startup failure. The engine and model run on the device.
+- The manually dispatched GitHub Actions workflow uses a private macOS ARM64 runner. It packages a DMG, verifies app and native engine architecture, checks the ad-hoc app signature and executes the packaged engine's version command. It uploads only a private workflow artifact and its SHA-256 file, not a public release. Private repository macOS runner usage may count against the account's allowance or incur charges.
+- The beta is ad-hoc signed, not Developer ID signed/notarized. A Gatekeeper warning may occur; do not disable system security. Review any warning before proceeding.
+- Tests in this workspace: JS syntax checks, simulated Windows automatic download/extraction and reuse, simulated Mac model-only setup/device configuration/reuse, and local tar extraction fixture. The actual macOS packaging, real upstream archive contents, AI startup, first login, translator, OCR, and offline reopening still need real-device validation.

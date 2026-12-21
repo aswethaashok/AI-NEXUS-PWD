@@ -2,9 +2,9 @@ const { app, BrowserWindow, Menu, dialog, shell } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
-const { LocalEngine, engineReady } = require("./local-engine.cjs");
+const { LocalEngine, engineReady, MAC_ARM64 } = require("./local-engine.cjs");
 const { startLocalWeb } = require("./local-web.cjs");
-const { readRuntimeConfig, chooseRuntime } = require("./runtime-setup.cjs");
+const { readRuntimeConfig, chooseRuntime, saveRuntimeConfig } = require("./runtime-setup.cjs");
 
 let webServer;
 let mainWindow;
@@ -43,15 +43,28 @@ async function startEngine() {
         return null;
     } catch (error) {
         if (quitting) return error.message;
+        const files = localEngine.findFiles();
+        const canTryCpu = MAC_ARM64 && files.executable && files.model && Number(files.gpuLayers) > 0;
         const retry = await dialog.showMessageBox({
             type: "warning",
             title: "Local AI startup",
             message: "The AI engine could not start",
             detail: error.message,
-            buttons: ["Choose different files or mode", "Continue without AI"],
-            defaultId: 1, cancelId: 1
+            buttons: canTryCpu
+                ? ["Try CPU mode", "Choose different files or mode", "Continue without AI"]
+                : ["Choose different files or mode", "Continue without AI"],
+            defaultId: canTryCpu ? 0 : 1, cancelId: canTryCpu ? 2 : 1
         });
-        if (retry.response === 0) {
+        if (canTryCpu && retry.response === 0) {
+            const selection = { enginePath: files.executable, modelPath: files.model, gpuLayers: 0 };
+            localEngine = new LocalEngine({ ...options, selection });
+            try {
+                await localEngine.start();
+                saveRuntimeConfig(userDataDir, selection);
+                return null;
+            } catch (cpuError) { return cpuError.message; }
+        }
+        if (retry.response === (canTryCpu ? 1 : 0)) {
             const selection = await chooseRuntime({ app, dialog, defaults: localEngine.findFiles() });
             if (selection) {
                 localEngine = new LocalEngine({ ...options, selection });
@@ -90,14 +103,18 @@ async function startNexus() {
     catch (error) { engineError = error.message; }
     if (quitting) return;
 
-    Menu.setApplicationMenu(null);
+    if (process.platform === "darwin") {
+        Menu.setApplicationMenu(Menu.buildFromTemplate([
+            { role: "appMenu" }, { role: "editMenu" }, { role: "windowMenu" }
+        ]));
+    } else Menu.setApplicationMenu(null);
     mainWindow = new BrowserWindow({
         width: 1440,
         height: 900,
         minWidth: 900,
         minHeight: 600,
         title: "AI NEXUS",
-        icon: path.join(__dirname, "nexus.ico"),
+        ...(process.platform === "win32" ? { icon: path.join(__dirname, "nexus.ico") } : {}),
         backgroundColor: "#10101e",
         show: false,
         webPreferences: {

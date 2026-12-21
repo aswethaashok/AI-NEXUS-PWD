@@ -14,6 +14,16 @@ module.exports = {
         icon: "electron/nexus.ico",
         artifactName: "AI-NEXUS-Setup-${version}.${ext}"
     },
+    mac: {
+        target: [{ target: "dmg", arch: ["arm64"] }],
+        category: "public.app-category.productivity",
+        icon: "electron/nexus.icns",
+        artifactName: "AI-NEXUS-Mac-${version}-${arch}.${ext}",
+        identity: "-", // Ad-hoc test build; not Developer ID signed/notarized.
+        hardenedRuntime: false,
+        notarize: false,
+        extraResources: [{ from: ".nexus-package/mac-engine", to: "engine", filter: ["**/*"] }]
+    },
     nsis: {
         oneClick: false,
         perMachine: false,
