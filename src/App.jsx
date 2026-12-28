@@ -14,6 +14,7 @@ import OCR from "./OCR";
 import "./Refinement.css";
 import "./LightTheme.css";
 import "./Settings.css";
+import "./NanoCursor.css";
 
 const OWNER_KEY = "nexus_workspace_owner";
 

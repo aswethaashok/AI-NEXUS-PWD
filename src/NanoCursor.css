@@ -1,0 +1,45 @@
+/* NEXUS Nano Cursor — native pointer; no glow or floating overlay. */
+:root {
+  --nexus-nano-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='25' viewBox='0 0 20 25'%3E%3Cpath d='M1.5 1.5 1.5 18.5 6.2 14.2 10.7 23 13.7 21.5 9.4 13.2 17.2 13.2Z' fill='%23eeeaf7' stroke='%2329213a' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2;
+}
+
+/* Retire the previous React-driven glow cursor, including the auth overlay. */
+.custom-cursor-dot,
+.custom-cursor-ring {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Restore native behavior even when the prior auth rules hide the cursor.
+   The :is selector deliberately includes #root for cascade priority. */
+html :is(body, #root),
+html :is(body, #root) * {
+  cursor: auto !important;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+  html :is(body, #root),
+  html :is(body, #root) * {
+    cursor: var(--nexus-nano-pointer), default !important;
+  }
+
+  /* Keep a native hand on interactive controls and their nested labels/icons. */
+  html :is(body, #root) :is(a[href], button, select, summary, label[for], [role="button"], [role="link"], input[type="checkbox"], input[type="radio"], input[type="range"], input[type="file"]),
+  html :is(body, #root) :is(a[href], button, select, summary, label[for], [role="button"], [role="link"]) * {
+    cursor: pointer !important;
+  }
+
+  /* Preserve the native I-beam while editing text. */
+  html :is(body, #root) :is(textarea, input:not([type]), input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="tel"], input[type="url"], input[type="number"], [contenteditable]:not([contenteditable="false"])),
+  html :is(body, #root) [contenteditable]:not([contenteditable="false"]) * {
+    cursor: text !important;
+  }
+
+  html :is(body, #root) :is(button:disabled, input:disabled, textarea:disabled, select:disabled, [aria-disabled="true"]),
+  html :is(body, #root) :is(button:disabled, [aria-disabled="true"]) * {
+    cursor: not-allowed !important;
+  }
+}
