@@ -23,7 +23,7 @@ for (const file of ["main.cjs", "local-web.cjs", "local-engine.cjs", "runtime-se
 const releasePackage = {
     name: "ai-nexus-pwd",
     productName: "AI NEXUS",
-    version: "0.1.1",
+    version: "0.1.2",
     private: true,
     description: "An offline-first AI workspace",
     author: "AI NEXUS",

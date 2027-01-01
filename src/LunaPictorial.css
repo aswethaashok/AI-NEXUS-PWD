@@ -1,0 +1,6 @@
+.luna-visual .lv-pictorial{padding:8px 0 0}
+.luna-visual .lv-pictorial-svg{display:block;min-width:640px;width:100%;height:auto}
+.luna-visual .lv-pictorial-label{font-size:16px;font-weight:600;fill:#f3f0fa}
+.luna-visual .lv-pictorial-leader{stroke:#65bfbf;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;opacity:.9}
+.luna-visual .lv-pictorial-dot{fill:#69cdca;stroke:#142433;stroke-width:1.5}
+.luna-visual .lv-pictorial-note{text-align:center;font-size:.76rem;color:#a3a8be;padding:8px 0 2px}

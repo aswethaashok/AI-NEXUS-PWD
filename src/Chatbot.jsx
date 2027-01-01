@@ -2,6 +2,7 @@ import { workspaceScope } from "./workspaceScope";
 
 import { useState, useEffect, useRef, memo } from "react";
 import ReactMarkdown from "react-markdown";
+import LunaVisual from "./LunaVisual"; // NEXUS_LUNA_VISUAL_V1
 import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
@@ -71,6 +72,7 @@ function MarkdownCode({ children, className }) {
     }
   }
 
+  if (match?.[1] === "nexus-visual") return <LunaVisual source={code} />;
   if (!match) return <code className="nexus-inline-code">{children}</code>;
 
   return (
@@ -408,7 +410,14 @@ Be honest about uncertainty. Do not invent facts or claim internet access. Compl
         pending += token;
         if (performance.now() - lastFlush >= 100) flush();
         setProgress(`${soul.name} is responding...`);
-      }, { signal: controller.signal, mode, onFinish: (reason) => { finishReason = reason; } });
+      }, { signal: controller.signal, mode, onFinish: (reason) => { finishReason = reason; },
+        // NEXUS_LUNA_DYNAMIC_V2
+        onStage: (stage) => { if(!controller.signal.aborted) setProgress(stage); },
+        onReplace: (replacement) => {
+          if(controller.signal.aborted)return;
+          received=replacement; pending=""; lastFlush=performance.now();
+          setMessages(current=>current.map((m,i)=>i===current.length-1?{...m,content:replacement}:m));
+        } });
       } finally { flush(); }
 
       controller.signal.throwIfAborted();

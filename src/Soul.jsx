@@ -2,7 +2,7 @@ import { useState } from "react";
 import "./Soul.css";
 import { personalities } from "./soulConfig";
 const order = ["nova", "alta", "nexus", "axiom", "luna"];
-const hints = {nova:"Friendly",alta:"Professional",nexus:"Adaptive",axiom:"Analytical",luna:"Supportive"};
+const hints = {nova:"Friendly",alta:"Professional",nexus:"Adaptive",axiom:"Analytical",luna:"Visual"};
 export default function Soul({user}) {
   const key = "nexus_soul_" + user.uid;
   const [selected,setSelected] = useState(() => {try {const value=localStorage.getItem(key);return personalities.some(p=>p.id===value)?value:"nexus";} catch {return "nexus";}});

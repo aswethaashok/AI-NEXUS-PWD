@@ -1,7 +1,7 @@
 import { uniqueNew, isDirectPage } from './sourceQuality.mjs';
 import http from 'node:http';
 import {dateWindow, publicationDate, withinWindow} from './temporal.mjs';
-const allowed=new Set(['http://localhost:5173','http://localhost:4173']);
+const allowed=new Set(['http://localhost:5173','http://localhost:4173','http://127.0.0.1:5173','http://127.0.0.1:4173']);
 const words=s=>String(s).toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];
 const stop=new Set('who what when where which how is are was were the a an of in on for to with and or current latest verified information provide sources source additional independent verify announcements announcement updates technology technologies this week past days please today now check again me tell about news recent'.split(' '));
 const terms=q=>[...new Set(words(q).filter(w=>w.length>1&&!stop.has(w)))];
@@ -42,10 +42,14 @@ async function search(query,news=false,advanced=false,signal,window){
 }
 http.createServer(async(req,res)=>{
  const origin=req.headers.origin;
- if(!allowed.has(origin)){res.writeHead(403);return res.end()}
- res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Access-Control-Allow-Headers','Content-Type');res.setHeader('Access-Control-Allow-Methods','POST, OPTIONS');res.setHeader('Content-Type','application/json; charset=utf-8');
+ if(!allowed.has(origin)){
+  console.warn('[NEXUS] Search request rejected: unapproved origin '+JSON.stringify(String(origin||'(missing)').slice(0,200)));
+  res.writeHead(403,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});return res.end(JSON.stringify({error:'Unapproved app origin'}));
+ }
+ res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Vary','Origin');res.setHeader('Access-Control-Allow-Headers','Content-Type');res.setHeader('Access-Control-Allow-Methods','POST, OPTIONS');res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');
+ if(req.url!=='/search'){res.writeHead(404);return res.end()}
  if(req.method==='OPTIONS'){res.writeHead(204);return res.end()}
- if(req.method!=='POST'||req.url!=='/search'){res.writeHead(404);return res.end()}
+ if(req.method!=='POST'){res.writeHead(405);return res.end()}
  const controller=new AbortController();res.on('close',()=>controller.abort());
  try{let body='';for await(const c of req){body+=c;if(body.length>12000)throw Error('Request too large')}
  const {query,additional,excludeUrls}=JSON.parse(body); const excluded=Array.isArray(excludeUrls)?excludeUrls.filter(x=>typeof x==='string').slice(0,60):[];if(typeof query!=='string'||!query.trim()||query.length>1000)throw Error('Invalid query');
@@ -63,5 +67,17 @@ http.createServer(async(req,res)=>{
  sources=official;
  }
  if(!controller.signal.aborted)res.end(JSON.stringify({sources,window,error:!sources.length?(officialOnly?"No qualifying official announcement found. This does not mean no releases occurred.":"No relevant evidence found for this request."):undefined}));
- }catch(e){if(controller.signal.aborted)return;console.warn('NEXUS search failed:',e.message);res.writeHead(503);res.end(JSON.stringify({error:'Search unavailable'}))}
+ }catch(e){
+  if(controller.signal.aborted)return;
+  const message=String(e?.message||'');
+  let errorCode='PROVIDER_UNAVAILABLE';
+  if(message==='Missing API key')errorCode='MISSING_KEY';
+  else if(/^Provider error (?:401|403)$/.test(message))errorCode='PROVIDER_AUTH';
+  else if(/^Provider error (?:402|429)$/.test(message))errorCode='PROVIDER_LIMIT';
+  else if(e?.name==='TimeoutError')errorCode='PROVIDER_TIMEOUT';
+  else if(message==='Invalid query'||message==='Request too large'||e instanceof SyntaxError)errorCode='INVALID_REQUEST';
+  console.warn('[NEXUS] Search failed:',errorCode);
+  res.writeHead(errorCode==='INVALID_REQUEST'?400:503);
+  res.end(JSON.stringify({error:'Search unavailable',errorCode}));
+ }
 }).listen(8787,'127.0.0.1',()=>console.log('NEXUS search ready on 8787'));

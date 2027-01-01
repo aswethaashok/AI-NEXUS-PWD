@@ -1,6 +1,9 @@
-import { normalizeQuestion, isLinkList, hasSensitiveData, personalConversation } from './conversationRouting';
+import { normalizeQuestion, isLinkList, hasSensitiveData, personalConversation, isCurrentQuestion } from './conversationRouting';
 
-const followup = /^(?:(?:can|could|would|will)\s+you\s+)?(?:please\s+)?(?:now|what about now|how about now|check(?:\s+(?:it|that|this))?\s+again|verify(?:\s+(?:it|that|this))?(?:\s+again)?|are you sure|is (?:it|that|this) (?:correct|true|still true)|really|recheck|search again|any updates)(?:\s+please)?[\s?!.]*$/i;
+const followup = /^(?:(?:now|okay|ok|yes|then)[,\s]+)?(?:(?:can|could|would|will)\s+you\s+)?(?:please\s+)?(?:now|what about now|how about now|check(?:\s+(?:it|that|this))?\s+again|verify(?:\s+(?:it|that|this))?(?:\s+again)?|are you sure|is (?:it|that|this) (?:correct|true|still true)|really|recheck|search again|any updates|who (?:is|are) (?:it|that|he|she|they)(?:\s+(?:now|currently))?|what is (?:it|that)\s+(?:now|currently)|(?:identify|answer|confirm|check|verify|search|find out|look up|look (?:it|that|this) up|tell me|tell me who|try)(?:\s+(?:it|that|this|the answer|the web))?(?:\s+(?:now|again|online|currently|on the web|with internet|with sources|with the internet))|(?:identify|answer|confirm|check|verify|look up)(?:\s+(?:it|that|this|the answer))|look (?:it|that|this) up|identify|confirm|verify|check|answer|find out|tell me|try)(?:\s+please)?[\s?!.]*$/i;
+// Connection announcements do not themselves trigger search. When an explicit
+// retry follows one, look past it to the actual previous user question.
+const connectionNote = /^(?:(?:now|okay|ok|yes)[,\s]+)?(?:(?:i(?:'m| am)\s+)?(?:online|connected)(?:\s+now)?|(?:wi[ -]?fi|internet|network)(?:\s+is)?\s+(?:on|connected|enabled)(?:\s+now)?|(?:i\s+)?(?:switched|changed)\s+to\s+(?:smart|live)(?:\s+mode)?|(?:i(?:'m| am)\s+)?in\s+(?:smart|live)\s+mode)[?.!\s]*$/i;
 const moreSources = /^(?:(?:why|how come)\s+)?(?:only (?:one|a single|\d+) (?:source|link|citation)s?(?: links?)?|(?:can you |please )?(?:give|find|show|provide|add|send|share) (?:me )?(?:more|additional|other) (?:source|link|citation)s?|more sources|other sources|any more sources)[?.!\s]*$/i;
 const referenceOnly = /^(?:(?:can|could|would) you\s+)?(?:(?:please|any|some|more|other|additional)\s+|(?:get|give|find|send|share|show|provide|recommend|include)(?:\s+me)?\s+)*(?:(?:relevant|related|referring|reference|recommended|reliable|official|online|free|study)\s+)*(?:(?:book|books|e-?book|e-?books|article|articles|paper|papers|reading|documentation|website|websites)\s+)?(?:links?|urls?|sources?|references?|citations?)(?:\s+(?:for (?:this|that|it|the same)|please|online))?[?.!\s]*$/i;
 const privateTopic = /\b(?:my|mine|our|remember|forget)\b|@|https?:\/\//i;
@@ -39,12 +42,14 @@ export function resolveSearchContext(messages, question) {
   if (i >= 0 && normalizeQuestion(turns[i].content) === q) i--;
   for (; i >= 0; i--) {
     const topic = normalizeQuestion(turns[i].content);
-    if (!topic || followup.test(topic) || moreSources.test(topic) || referenceOnly.test(topic)) continue;
+    if (!topic || followup.test(topic) || connectionNote.test(topic) || moreSources.test(topic) || referenceOnly.test(topic)) continue;
     if (!usable(topic)) break;
     let query = isLinkList(topic) ? cleanLinkRequest(topic) : topic;
     if (related && !additional) query = compactTopic(query) + resourceSuffix(q);
     else if (additional) query = query.replace(/[?!.]+$/, '') + ' — additional independent sources';
-    else query = query.replace(/[?!.]+$/, '') + ' — verify current information';
+    else if (!isCurrentQuestion(query)) query = query.replace(/[?!.]+$/, '') + ' — verify current information';
+    // Keep inherently current topics intact: appending words can hide short
+    // entity-first questions such as “Tamil Nadu CM” from the current-fact router.
     return { query, additional, linksOnly: linksOnly || additional, followup: true, unresolved: false };
   }
   return { query: q, additional, linksOnly, followup: true, unresolved: true };

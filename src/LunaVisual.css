@@ -1,0 +1,105 @@
+/* LUNA · responsive, self-contained technical illustration cards. */
+.luna-visual {
+  --lv-ink:#f1ebfa;--lv-muted:#bac3dc;--lv-border:#454459;
+  --lv-accent:#f19bcf;--lv-blue:#91c6f4;--lv-bg:#18182a;
+  box-sizing:border-box; margin:14px 0 20px; padding:17px 16px;
+  background:linear-gradient(155deg,#1e1d32,#131625);
+  color:var(--lv-ink); border:1px solid #4d3c59; border-radius:14px;
+  max-width:100%; min-width:0; overflow:hidden; color-scheme:dark;
+  font-family:inherit; line-height:1.45; text-align:left;
+}
+.luna-visual * { box-sizing:border-box; }
+.luna-visual .lv-title { font-weight:650; font-size:1rem; line-height:1.4; margin:0 0 12px; color:var(--lv-ink); overflow-wrap:anywhere; }
+.luna-visual .lv-title::before { content:"◫"; color:var(--lv-accent); margin-right:8px; }
+.luna-visual .lv-svg-scroll { overflow-x:auto; scrollbar-width:thin; }
+.luna-visual .lv-svg { display:block; width:100%; min-width:480px; height:auto; color:var(--lv-ink); }
+.luna-visual svg text { font-family:inherit; fill:var(--lv-ink); }
+.luna-visual .lv-svg-label { font-size:17px; font-weight:600; }
+.luna-visual .lv-svg-note { fill:var(--lv-muted); font-size:13px; font-weight:400; }
+.luna-visual .lv-leader { fill:none; stroke:var(--lv-accent); stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; opacity:.86; }
+.luna-visual .lv-ground { stroke:#576077; stroke-width:1.5; stroke-dasharray:5 7; opacity:.7; }
+.luna-visual .lv-point { fill:var(--lv-accent); stroke:#eab3d7; stroke-width:1; }
+.luna-visual .lv-car-body { fill:#333a50; stroke:#adb5cb; stroke-width:3; stroke-linejoin:round; }
+.luna-visual .lv-window { fill:#4e6380; stroke:#a7b6cb; stroke-width:2; }
+.luna-visual .lv-detail { fill:none; stroke:#7d829a; stroke-width:1.5; }
+.luna-visual .lv-detail-fill { fill:#a5a8bd; }
+.luna-visual .lv-battery { fill:#6d4269; stroke:#eda7d9; stroke-width:1.5; }
+.luna-visual .lv-engine { fill:#52718a; stroke:#9acde5; stroke-width:1.5; }
+.luna-visual .lv-light { fill:#ffe4aa; stroke:#d2b47d; stroke-width:1.1; }
+.luna-visual .lv-tire { fill:#222536; stroke:#939caf; stroke-width:3; }
+.luna-visual .lv-hub { fill:#56617b; stroke:#b5c0d1; stroke-width:2; }
+.luna-visual .lv-box { fill:#25283c; stroke:#8886ad; stroke-width:1.7; }
+.luna-visual .lv-link,.luna-visual .lv-blue-arrow,.luna-visual .lv-pink-arrow { fill:none; stroke:var(--lv-accent); stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round; }
+.luna-visual .lv-blue-arrow { stroke:#86c7f9; }
+.luna-visual .lv-pink-arrow { stroke:#f49ccf; }
+.luna-visual .lv-deoxygenated .lv-chamber { fill:#263b59; stroke:#86c7f9; stroke-width:2; }
+.luna-visual .lv-oxygenated .lv-chamber { fill:#57364c; stroke:#f49ccf; stroke-width:2; }
+.luna-visual .lv-flow { max-width:600px; margin:auto; }
+.luna-visual .lv-step { display:flex; align-items:center; gap:12px; min-width:0; padding:12px 15px; border:1px solid #5d5472; background:#28263d; border-radius:10px; }
+.luna-visual .lv-step-number { flex:none; display:grid; place-items:center; width:28px; height:28px; border-radius:8px; background:#613e68; color:#f6dcf1; font-size:.82rem; font-weight:650; }
+.luna-visual .lv-step strong,.luna-visual .lv-concept-node strong,.luna-visual .lv-compare-side strong,.luna-visual .lv-bar-heading strong { font-size:.96rem; font-weight:650; overflow-wrap:anywhere; }
+.luna-visual .lv-detail-text { color:var(--lv-muted); font-size:.86rem; margin-top:4px; overflow-wrap:anywhere; }
+.luna-visual .lv-down { height:26px; text-align:center; color:var(--lv-accent); font-size:20px; line-height:26px; }
+.luna-visual .lv-concept-center { width:max-content; max-width:100%; margin:auto; border-radius:10px; padding:11px 18px; background:#623c65; border:1px solid #ab6ea0; text-align:center; font-weight:650; overflow-wrap:anywhere; }
+.luna-visual .lv-branch-line { width:2px; height:21px; margin:auto; background:var(--lv-accent); }
+.luna-visual .lv-concept-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(142px,100%),1fr)); gap:10px; border-top:1px solid #8f668c; padding-top:11px; }
+.luna-visual .lv-concept-node { border:1px solid #57516d; background:#26263c; border-radius:9px; padding:12px; min-width:0; }
+.luna-visual .lv-compare { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr)); gap:10px; }
+.luna-visual .lv-compare-side { min-width:0; background:#27253a; border:1px solid #57516d; border-left:3px solid var(--lv-accent); border-radius:8px; padding:13px; }
+.luna-visual .lv-compare-side:nth-child(even) { border-left-color:var(--lv-blue); }
+.luna-visual .lv-bars { display:grid; gap:16px; }
+.luna-visual .lv-bar-heading { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px; font-size:.86rem; }
+.luna-visual .lv-bar-heading span { color:var(--lv-muted); font-variant-numeric:tabular-nums; }
+.luna-visual .lv-bar-track { height:12px; background:#30364b; border-radius:5px; overflow:hidden; margin-top:5px; }
+.luna-visual .lv-bar-fill { height:100%; background:linear-gradient(90deg,#a784e4,#f09dcf); border-radius:5px; }
+.luna-visual .lv-sketch-shape { fill:#37425a; stroke:#b9cdf0; stroke-width:.4; }
+.luna-visual .lv-sketch-link { stroke:var(--lv-accent); stroke-width:.4; fill:none; }
+.luna-visual .lv-sketch-label { font-size:2.8px; font-weight:550; }
+@media(max-width:600px) { .luna-visual { padding:11px; } .luna-visual .lv-svg { min-width:440px; } }
+
+/* NEXUS_LUNA_STUDY_V5 */
+/* LUNA Study · connected branches, compact step cards; no illustration engine. */
+.luna-visual .lv-study-map { max-width:820px; margin:0 auto; container-type:inline-size; }
+.luna-visual .lv-study-map .lv-concept-center {
+  background:#392b48; border:1px solid #a16e9a; padding:12px 22px;
+  color:#f5deee; box-shadow:0 3px 14px #100b1940;
+}
+.luna-visual .lv-study-map .lv-branch-line { height:17px; background:#987094; width:1px; }
+.luna-visual .lv-study-branches {
+  position:relative; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px 34px; padding:0; margin:0;
+}
+.luna-visual .lv-study-branches .lv-concept-node {
+  position:relative; padding:12px 14px; min-width:0;
+  background:#232337; border-color:#50445c; border-radius:10px;
+  box-shadow:0 2px 7px #0c0b1533;
+}
+.luna-visual .lv-study-branches .lv-concept-node::before {
+  content:""; position:absolute; top:24px; width:17px;
+  height:1px; background:#987094; pointer-events:none;
+}
+.luna-visual .lv-study-branches .lv-concept-node:nth-child(odd)::before { left:100%; }
+.luna-visual .lv-study-branches .lv-concept-node:nth-child(even)::before { right:100%; }
+/* Each row connects to the same trunk; the final segment ends at its branch. */
+.luna-visual .lv-study-branches .lv-concept-node:nth-child(odd)::after {
+  content:""; position:absolute; left:calc(100% + 17px); top:0;
+  width:1px; height:calc(100% + 12px); background:#987094; pointer-events:none;
+}
+.luna-visual .lv-study-branches .lv-concept-node:nth-child(odd):nth-last-child(-n+2)::after { height:24px; }
+.luna-visual .lv-study-branches .lv-concept-node strong { color:#f5d7ee; }
+.luna-visual .lv-flow { max-width:740px; }
+.luna-visual .lv-step { padding:11px 14px; gap:11px; }
+.luna-visual .lv-down { height:21px; line-height:21px; font-size:17px; }
+.luna-visual .lv-step-number { width:26px; height:26px; font-size:.78rem; }
+@container (max-width:500px) {
+  .luna-visual .lv-study-map .lv-concept-center { margin-left:0; }
+  .luna-visual .lv-study-map .lv-branch-line { margin-left:8px; }
+  .luna-visual .lv-study-branches { grid-template-columns:minmax(0,1fr); padding-left:22px; gap:10px; }
+  .luna-visual .lv-study-branches .lv-concept-node:nth-child(n)::before { left:auto; right:100%; width:14px; }
+  .luna-visual .lv-study-branches .lv-concept-node:nth-child(n)::after {
+    content:""; position:absolute; right:calc(100% + 14px); left:auto; top:0;
+    width:1px; height:calc(100% + 10px); background:#987094; pointer-events:none;
+  }
+  .luna-visual .lv-study-branches .lv-concept-node:nth-child(n):not(:last-child)::after { height:calc(100% + 10px); }
+  .luna-visual .lv-study-branches .lv-concept-node:last-child::after { height:24px; }
+}
